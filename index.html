@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Ujian Matematika Kelas 8 - Persamaan Garis</title>
+<style>
+:root { --primary: #3498db; --success: #27ae60; --danger: #e74c3c; --bg: #f4f6f9; --card: #ffffff; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body { margin: 0; padding: 16px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: var(--bg); color: #2c3e50; user-select: none; -webkit-user-select: none; }
+.container { max-width: 600px; margin: 0 auto; background: var(--card); padding: 20px; border-radius: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+h1 { font-size: 22px; text-align: center; margin-bottom: 5px; color: #1a252f; }
+h2 { font-size: 16px; text-align: center; color: #7f8c8d; margin-top: 0; margin-bottom: 20px; }
+label { display: block; margin-top: 12px; font-weight: 500; font-size: 14px; }
+input, select, textarea, button { width: 100%; padding: 14px; margin: 6px 0; border: 1px solid #dfe6e9; border-radius: 10px; font-size: 16px; background: #fafbfc; outline: none; transition: 0.2s; font-family: inherit; }
+input:focus, select:focus, textarea:focus { border-color: var(--primary); background: #fff; }
+button { background: var(--primary); color: white; border: none; cursor: pointer; font-weight: 600; margin-top: 15px; }
+button:disabled { background: #b2bec3; cursor: not-allowed; }
+.question-box { display: none; padding: 10px 0; }
+.question-box.active { display: block; }
+.q-text { font-size: 17px; line-height: 1.5; margin-bottom: 12px; font-weight: 500; }
+.option { display: flex; align-items: flex-start; padding: 12px; margin: 8px 0; background: #f1f3f5; border-radius: 10px; cursor: pointer; transition: 0.2s; }
+.option:active { background: #e9ecef; }
+.option input { width: auto; margin-right: 12px; padding: 0; margin-top: 3px; }
+.essay-area { min-height: 100px; resize: vertical; background: #fff; }
+.nav { display: flex; gap: 10px; margin-top: 20px; }
+.nav button { margin: 0; flex: 1; }
+#progress { text-align: center; color: #636e72; font-size: 14px; margin-bottom: 10px; }
+.warning { color: var(--danger); text-align: center; font-size: 13px; margin-top: 10px; }
+#result { display: none; text-align: center; padding: 20px 0; }
+.score-display { font-size: 36px; font-weight: bold; color: var(--primary); margin: 15px 0; }
+.status-log { font-size: 14px; color: #27ae60; margin-top: 10px; }
+.blocked-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 90vh; text-align: center; }
+.blocked-screen h2 { color: var(--danger); margin-bottom: 15px; }
+.blocked-screen p { line-height: 1.6; max-width: 90%; }
+</style>
+</head>
+<body>
+<div class="container" id="mainContainer">
+<div id="blockedScreen" class="blocked-screen" style="display:none;">
+<h2>⚠️ Akses Ditolak</h2>
+<p>Perangkat ini telah diblokir permanen karena melanggar aturan lebih dari satu kali.</p>
+<p>Jawaban Anda telah <b>otomatis dikirim</b> dengan nilai sesuai perolehan.</p>
+</div>
+<div id="verificationScreen" class="blocked-screen" style="display:none;">
+<h2>⚠️ Peringatan Keamanan</h2>
+<p>Anda terdeteksi meninggalkan halaman ujian. Ini adalah <b>kesempatan pertama</b>.</p>
+<p>Pelanggaran kedua akan <b>memblokir permanen</b> dan mengirim jawaban otomatis.</p>
+<button id="verifyBtn" onclick="verifyAndResume()">✅ Saya Mengerti, Lanjutkan</button>
+</div>
+<div id="loginSection">
+<h1>Asesmen Membuat Persamaan Garis Matematika Kelas 8</h1>
+<h2>Persamaan Garis Lurus</h2>
+<label>Nama Lengkap</label>
+<input type="text" id="studentName" placeholder="Masukkan nama lengkap" autocomplete="off">
+<label>Nomor Absen</label>
+<input type="text" id="absentNo" placeholder="2 digit (contoh: 01)" maxlength="2" inputmode="numeric" autocomplete="off">
+<label>Kelas</label>
+<select id="classSelect">
+<option value="">Pilih Kelas</option>
+<option value="8C">8C</option><option value="8E">8E</option>
+<option value="8D">8D</option><option value="8F">8F</option>
+</select>
+<button id="startBtn" onclick="startQuiz()">Mulai Mengerjakan</button>
+<p class="warning" id="loginWarning"></p>
+</div>
+<div id="quizSection" style="display:none;">
+<p id="progress">Soal 1/19</p>
+<div id="questionsContainer"></div>
+<div class="nav">
+<button id="prevBtn" onclick="navigate(-1)" disabled>Sebelumnya</button>
+<button id="nextBtn" onclick="navigate(1)">Selanjutnya</button>
+<button id="submitBtn" onclick="submitQuiz()" style="display:none; background:var(--success);">Selesai & Laporkan Skor</button>
+</div>
+</div>
+<div id="result">
+<h2>Hasil Evaluasi</h2>
+<p>Nama: <span id="resName"></span></p>
+<p>Nomor Absen: <span id="resAbsen"></span></p>
+<p>Kelas: <span id="resClass"></span></p>
+<div class="score-display">Skor PG: <span id="resScore">0</span>/15</div>
+<p style="font-size:13px; color:#7f8c8d;">*Soal Uraian diperiksa manual.</p>
+<p class="status-log" id="submitStatus">Mengirim data...</p>
+<p style="margin-top:20px; color:#636e72;">Terima kasih telah menyelesaikan ujian.</p>
+</div>
+</div>
+
+<script>
+const questions = [
+  {type:'mc', q:"1. Persamaan garis yang melalui titik (1, 3) dengan gradien 2 adalah...", o:["A. y = 2x + 1","B. y = 2x - 1","C. y = x + 2","D. y = 2x + 3"], a:0},
+  {type:'mc', q:"2. Garis yang melalui titik (0, 4) dan (2, 0) memiliki persamaan...", o:["A. y = -2x + 4","B. y = 2x + 4","C. y = -2x - 4","D. y = x + 4"], a:0},
+  {type:'mc', q:"3. Persamaan garis yang sejajar dengan y = 3x + 5 dan melalui titik (0, 2) adalah...", o:["A. y = 3x - 2","B. y = 3x + 2","C. y = -3x + 2","D. y = 2x + 3"], a:1},
+  {type:'mc', q:"4. Garis yang tegak lurus dengan y = 4x - 1 dan melalui (2, 0) memiliki persamaan...", o:["A. y = -1/4x + 1/2","B. y = -1/4x - 1/2","C. y = 1/4x + 1/2","D. y = -4x + 2"], a:0},
+  {type:'mc', q:"5. Persamaan garis dengan gradien -1/2 melalui titik (-2, 5) adalah...", o:["A. y = -1/2x - 4","B. y = 1/2x + 4","C. y = -1/2x + 4","D. y = -2x + 4"], a:2},
+  {type:'mc', q:"6. Garis melalui (-3, 1) dan (1, 3) memiliki persamaan...", o:["A. y = 1/2x + 5/2","B. y = 1/2x + 3/2","C. y = 2x + 5","D. y = x + 2"], a:0},
+  {type:'mc', q:"7. Persamaan garis yang sejajar dengan 2x + y = 6 melalui titik (1, 4) adalah...", o:["A. y = -2x + 8","B. y = 2x + 6","C. y = -2x + 6","D. y = -2x + 4"], a:2},
+  {type:'mc', q:"8. Garis yang tegak lurus dengan x - 3y = 9 dan melalui (0, 0) adalah...", o:["A. y = 3x","B. y = -3x","C. y = -1/3x","D. y = 1/3x"], a:1},
+  {type:'mc', q:"9. Persamaan garis horizontal melalui titik (3, 7) adalah...", o:["A. x = 7","B. y = x + 4","C. y = 7","D. y = 0"], a:2},
+  {type:'mc', q:"10. Persamaan garis yang melalui titik (4, 2) dan (4, 5) adalah...", o:["A. y = 4","B. x = 4","C. y = x - 2","D. x = y"], a:1},
+  {type:'mc', q:"11. Garis yang sejajar dengan y = 5 melalui titik (2, 8) memiliki persamaan...", o:["A. x = 8","B. y = 5x","C. y = x + 6","D. y = 8"], a:3},
+  {type:'mc', q:"12. Garis yang tegak lurus dengan x = 3 melalui titik (1, 4) adalah...", o:["A. y = 4","B. x = 4","C. y = x + 3","D. y = -x + 5"], a:0},
+  {type:'mc', q:"13. Persamaan garis dengan gradien 1/3 melalui titik (6, 2) adalah...", o:["A. y = 3x","B. y = 1/3x","C. y = 1/3x + 2","D. y = x - 4"], a:1},
+  {type:'mc', q:"14. Garis melalui titik (1, 1) dan (3, 7) memiliki persamaan...", o:["A. y = 3x - 2","B. y = 3x + 2","C. y = 2x - 1","D. y = x"], a:0},
+  {type:'mc', q:"15. Persamaan garis yang tegak lurus dengan y = 2x + 1 melalui (4, 1) adalah...", o:["A. y = -1/2x + 1","B. y = 1/2x - 1","C. y = -2x + 9","D. y = -1/2x + 3"], a:3},
+  {type:'essay', q:"16. Tentukan persamaan garis yang melalui titik (2, -3) dengan gradien 4.", o:null, a:null},
+  {type:'essay', q:"17. Tentukan persamaan garis yang melalui titik A(0, 5) dan B(3, -1).", o:null, a:null},
+  {type:'essay', q:"18. Tentukan persamaan garis yang sejajar dengan garis y = -2x + 8 dan melalui titik (1, 4).", o:null, a:null},
+  {type:'essay', q:"19. Tentukan persamaan garis yang tegak lurus dengan garis 3x - y = 4 dan melalui titik (-2, 1).", o:null, a:null}
+];
+
+let currentQ = 0;
+let userAnswers = new Array(19).fill(null);
+let quizActive = false;
+let isCheatTriggered = false;
+// ⬇️ GANTI URL INI DENGAN URL WEB APP ANDA ⬇️
+const SHEET_URL = "https://script.google.com/macros/s/AKfycbwNBGzboFRFQi4BEIoHSl_gcv33gBInU7bbZb3BscKbdgNfBytkkH1YNEqg2v1p1fMlZw/exec"; 
+
+let violationCount = parseInt(localStorage.getItem('quiz_violationCount') || '0');
+let isPermanentlyBlocked = localStorage.getItem('quiz_blocked') === 'true';
+
+function checkBlock() {
+  if (isPermanentlyBlocked) {
+    document.getElementById('mainContainer').innerHTML = `<div class="container blocked-screen" style="display:flex;"><h2>⚠️ Akses Ditolak</h2><p>Perangkat diblokir permanen. Jawaban sudah dikirim otomatis.</p></div>`;
+    return true;
+  }
+  return false;
+}
+if(checkBlock()) throw new Error("Blocked");
+
+function startQuiz() {
+  const name = document.getElementById('studentName').value.trim();
+  const absent = document.getElementById('absentNo').value.trim();
+  const kelas = document.getElementById('classSelect').value;
+  if(!name || !absent || !kelas) { document.getElementById('loginWarning').textContent = "Lengkapi data diri!"; return; }
+  if(!/^\d{2}$/.test(absent)) { document.getElementById('loginWarning').textContent = "Nomor absen 2 digit angka!"; return; }
+  
+  localStorage.setItem('tempName', name); 
+  localStorage.setItem('tempAbsen', absent); 
+  localStorage.setItem('tempClass', kelas);
+  
+  document.getElementById('loginSection').style.display = 'none';
+  document.getElementById('quizSection').style.display = 'block';
+  quizActive = true;
+  renderQuestion(0);
+  activateAntiCheat();
+}
+
+function renderQuestion(index) {
+  const q = questions[index];
+  const container = document.getElementById('questionsContainer');
+  let html = `<div class="question-box active"><p class="q-text">${q.q}</p>`;
+  
+  if(q.type === 'mc') {
+    html += q.o.map((opt, i) => `
+      <label class="option">
+        <input type="radio" name="q${index}" value="${i}" ${userAnswers[index]===i?'checked':''} onchange="saveAnswer(${index}, ${i})">
+        ${opt}
+      </label>`).join('');
+  } else {
+    html += `<textarea class="essay-area" placeholder="Ketik jawaban uraian..." oninput="saveAnswer(${index}, this.value)">${userAnswers[index] || ''}</textarea>`;
+  }
+  
+  html += `</div>`;
+  container.innerHTML = html;
+  document.getElementById('progress').textContent = `Soal ${index+1}/19`;
+  document.getElementById('prevBtn').disabled = index === 0;
+  document.getElementById('nextBtn').style.display = index === 18 ? 'none' : 'inline-block';
+  document.getElementById('submitBtn').style.display = index === 18 ? 'inline-block' : 'none';
+  currentQ = index;
+}
+
+function saveAnswer(qIdx, val) { userAnswers[qIdx] = val; }
+
+function navigate(dir) {
+  const next = currentQ + dir;
+  if(next >= 0 && next < 19) renderQuestion(next);
+}
+
+function calculateScore() {
+  let score = 0;
+  for(let i=0; i<15; i++) { if(userAnswers[i] === questions[i].a) score++; }
+  return score;
+}
+
+function submitQuiz(forceZero = false, isAuto = false) {
+  if(!quizActive && !isAuto) return;
+  quizActive = false;
+  let score = forceZero ? 0 : calculateScore();
+  const name = localStorage.getItem('tempName') || 'Tidak Diketahui';
+  const absent = localStorage.getItem('tempAbsen') || '00';
+  const kelas = localStorage.getItem('tempClass') || '-';
+  
+  document.getElementById('quizSection').style.display = 'none';
+  document.getElementById('result').style.display = 'block';
+  document.getElementById('resName').textContent = name;
+  document.getElementById('resAbsen').textContent = absent;
+  document.getElementById('resClass').textContent = kelas;
+  document.getElementById('resScore').textContent = score;
+  
+  sendDataToSheet(name, absent, kelas, score);
+}
+
+function sendDataToSheet(name, absent, kelas, score) {
+  const fd = new FormData();
+  fd.append('nama', name);
+  fd.append('absen', absent);
+  fd.append('kelas', kelas);
+  fd.append('skor', score);
+  fd.append('violations', violationCount || 0);
+  
+  for(let i=0; i<15; i++) {
+    let val = userAnswers[i];
+    fd.append(`q${i+1}`, val !== null ? questions[i].o[val] : 'Kosong');
+  }
+  fd.append('q16', userAnswers[15] || 'Kosong');
+  fd.append('q17', userAnswers[16] || 'Kosong');
+  fd.append('q18', userAnswers[17] || 'Kosong');
+  fd.append('q19', userAnswers[18] || 'Kosong');
+
+  if(navigator.sendBeacon) {
+    navigator.sendBeacon(SHEET_URL, fd);
+  } else {
+    fetch(SHEET_URL, { method: 'POST', body: fd, keepalive: true }).catch(()=>{});
+  }
+  document.getElementById('submitStatus').textContent = "✅ Data berhasil dikirim ke spreadsheet.";
+}
+
+function activateAntiCheat() {
+  document.addEventListener('visibilitychange', () => { if(document.hidden) triggerCheatBlock(); });
+  window.addEventListener('blur', () => { setTimeout(() => { if(document.hidden || !document.hasFocus()) triggerCheatBlock(); }, 150); });
+  window.addEventListener('beforeunload', (e) => { if(quizActive) { e.preventDefault(); e.returnValue = ''; triggerCheatBlock(); } });
+}
+
+function triggerCheatBlock() {
+  if(isPermanentlyBlocked || isCheatTriggered) return;
+  isCheatTriggered = true; 
+  violationCount++;
+  localStorage.setItem('quiz_violationCount', violationCount);
+  
+  if (violationCount === 1) {
+    quizActive = false;
+    document.getElementById('quizSection').style.display = 'none';
+    document.getElementById('verificationScreen').style.display = 'flex';
+  } else {
+    isPermanentlyBlocked = true; 
+    localStorage.setItem('quiz_blocked', 'true');
+    submitQuiz(false, true);
+    document.body.style.pointerEvents = 'none';
+    alert("⚠️ BLOKIR PERMANEN\nPelanggaran kedua terdeteksi. Jawaban otomatis dikirim.");
+  }
+}
+
+function verifyAndResume() {
+  document.getElementById('verificationScreen').style.display = 'none';
+  document.getElementById('quizSection').style.display = 'block';
+  quizActive = true; 
+  isCheatTriggered = false;
+  activateAntiCheat();
+}
+
+window.onload = () => { if(!checkBlock()) return; };
+</script>
+</body>
+</html>
